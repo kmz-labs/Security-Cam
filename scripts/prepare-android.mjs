@@ -4,6 +4,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { ICON_BACKGROUND, keyOutIconBackground } from './icon-foreground.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const androidDir = path.join(root, 'android');
@@ -144,9 +145,22 @@ for (const [folder, size] of Object.entries(foregroundSizes)) {
   await mkdir(dir, { recursive: true });
   // Foreground com respiro (72%) sobre transparente: a máscara adaptativa
   // recorta as bordas, então o desenho inteiro precisa caber na área segura.
+  // O ícone novo é full-bleed opaco (escudo já sobre o fundo escuro), então
+  // o fundo precisa sair por keying: sem isso o foreground vira um quadrado
+  // encolhido dentro da máscara e o launcher mostra o ícone "antigo".
   const inner = Math.round(size * 0.72);
   const offset = Math.round((size - inner) / 2);
-  const art = await sharp(iconSvg).resize(inner, inner).png().toBuffer();
+  const { data, info } = await sharp(iconSvg)
+    .resize(inner, inner)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  keyOutIconBackground(data, info.width, info.height);
+  const art = await sharp(data, {
+    raw: { width: info.width, height: info.height, channels: 4 },
+  })
+    .png()
+    .toBuffer();
   await sharp({
     create: {
       width: size,
@@ -162,10 +176,13 @@ for (const [folder, size] of Object.entries(foregroundSizes)) {
 
 const adaptiveDir = path.join(resDir, 'mipmap-anydpi-v26');
 await mkdir(adaptiveDir, { recursive: true });
+// monochrome reaproveita o alpha do foreground (desenho sem fundo) para o
+// ícone temático do Android 13+ não cair num fallback genérico.
 const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background"/>
     <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+    <monochrome android:drawable="@mipmap/ic_launcher_foreground"/>
 </adaptive-icon>
 `;
 await writeFile(path.join(adaptiveDir, 'ic_launcher.xml'), adaptiveXml);
@@ -177,7 +194,7 @@ await writeFile(
   path.join(valuesDir, 'ic_launcher_background.xml'),
   `<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#071A12</color>
+    <color name="ic_launcher_background">${ICON_BACKGROUND}</color>
 </resources>
 `,
 );

@@ -12,6 +12,7 @@ for (const rel of [
   'electron/main.cjs',
   'scripts/prepare-web.mjs',
   'scripts/prepare-android.mjs',
+  'scripts/icon-foreground.mjs',
   'scripts/generate-icon.mjs',
   'tailwind.config.cjs',
 ]) {
@@ -106,11 +107,39 @@ for (const marker of [
   'ic_launcher_foreground.png',
   'mipmap-anydpi-v26',
   'ic_launcher_background',
+  'keyOutIconBackground',
+  'ICON_BACKGROUND',
+  '<monochrome',
   'KMZ_SIGNING',
   'KMZ_KEYSTORE_FILE',
   '10000 + runNumber',
 ]) {
   assert.ok(prepareAndroid.includes(marker), `prepare-android deve conter ${marker}`);
+}
+// O background do adaptive-icon é a cor do ícone novo (#222126); a cor
+// antiga #071A12 fazia o launcher mostrar moldura verde + quadrado encolhido.
+assert.ok(!prepareAndroid.includes('#071A12'), 'background antigo #071A12 não pode voltar');
+const iconForeground = read('scripts/icon-foreground.mjs');
+assert.ok(iconForeground.includes("ICON_BACKGROUND = '#222126'"), 'background deve ser #222126');
+// Funcional: o foreground gerado do ícone real tem fundo transparente e
+// desenho opaco — sem isso volta o quadrado dentro da máscara adaptativa.
+{
+  const { default: sharp } = await import('sharp');
+  const { keyOutIconBackground } = await import('./icon-foreground.mjs');
+  const { data, info } = await sharp(path.join(root, 'assets', 'icon.svg'))
+    .resize(216, 216)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  keyOutIconBackground(data, info.width, info.height);
+  const alphaAt = (x, y) => data[(y * info.width + x) * 4 + 3];
+  assert.equal(alphaAt(0, 0), 0, 'canto do foreground deve ser transparente');
+  assert.equal(alphaAt(info.width - 1, 0), 0, 'canto do foreground deve ser transparente');
+  assert.equal(alphaAt(0, info.height - 1), 0, 'canto do foreground deve ser transparente');
+  assert.equal(alphaAt(108, 108), 255, 'centro da lente deve ser opaco');
+  let transparent = 0;
+  for (let i = 3; i < data.length; i += 4) if (data[i] === 0) transparent++;
+  assert.ok(transparent / (info.width * info.height) > 0.5, 'fundo do ícone deve sair no keying');
 }
 const signedWorkflow = read('docs/build-apps.yml');
 for (const marker of [
