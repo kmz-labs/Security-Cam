@@ -42,6 +42,17 @@ jobs:
       - run: npm test
       - name: Gerar projeto Android e sincronizar
         run: npm run android:sync
+
+      - name: Conferir versão e versionCode do APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p "require('./package.json').version")
+          CODE=$(grep -oE 'versionCode [0-9]+' android/app/build.gradle | grep -oE '[0-9]+')
+          NAME=$(grep -oE 'versionName "[^"]+"' android/app/build.gradle)
+          echo "package.json: $VERSION | gradle: versionCode $CODE, $NAME"
+          case "$NAME" in *"$VERSION"*) ;; *) echo "::error::versionName não lê a versão do package.json ($VERSION)"; exit 1;; esac
+          if [ "$CODE" -le 20004 ]; then echo "::error::versionCode $CODE não supera o APK instalado (20004)"; exit 1; fi
       - name: Compilar APK
         id: apk
         env:
@@ -106,6 +117,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
@@ -116,7 +129,8 @@ jobs:
         run: |
           cd artifacts
           sha256sum SecurityCam-android.apk SecurityCam-*-windows-x64.exe > SHA256SUMS.txt
-          TAG="v1.2.2-testes.$(date -u +%Y%m%d%H%M)"
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v${VERSION}-testes.$(date -u +%Y%m%d%H%M)"
           printf 'SecurityCam %s (testes)\n\nAPK Android assinado com a chave fixa KMZ e versionCode crescente: atualiza por cima. Quem tinha o APK debug antigo precisa desinstalar uma última vez. EXE Windows portable sem assinatura digital paga. Atualize câmera e espectador juntos.\n\nSHA256:\n' "$TAG" > notes.md
           cat SHA256SUMS.txt >> notes.md
           gh release create "$TAG" SecurityCam-android.apk SecurityCam-*-windows-x64.exe SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --title "SecurityCam $TAG (testes)" --notes-file notes.md --latest

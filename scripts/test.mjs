@@ -112,13 +112,18 @@ for (const marker of [
   '<monochrome',
   'KMZ_SIGNING',
   'KMZ_KEYSTORE_FILE',
-  '10000 + runNumber',
+  '20005 + runNumber',
 ]) {
   assert.ok(prepareAndroid.includes(marker), `prepare-android deve conter ${marker}`);
 }
 // O background do adaptive-icon é a cor do ícone novo (#222126); a cor
 // antiga #071A12 fazia o launcher mostrar moldura verde + quadrado encolhido.
 assert.ok(!prepareAndroid.includes('#071A12'), 'background antigo #071A12 não pode voltar');
+
+// versionCode precisa ficar acima do APK já instalado com o ícone novo
+// (20004), mesmo numa execução local sem GITHUB_RUN_NUMBER.
+assert.ok(20005 > 20004, 'base do versionCode deve superar 20004');
+assert.ok(prepareAndroid.includes('20004'), 'prepare-android deve registrar o piso 20004');
 const iconForeground = read('scripts/icon-foreground.mjs');
 assert.ok(iconForeground.includes("ICON_BACKGROUND = '#222126'"), 'background deve ser #222126');
 // Funcional: o foreground gerado do ícone real tem fundo transparente e
@@ -150,9 +155,13 @@ for (const marker of [
   'KMZ_KEY_ALIAS',
   'KMZ_KEY_PASSWORD',
   'SecurityCam-android.apk',
+  "require('./package.json').version",
+  'versionCode',
+  '20004',
 ]) {
   assert.ok(signedWorkflow.includes(marker), `workflow assinado deve conter ${marker}`);
 }
+assert.ok(!signedWorkflow.includes('v1.2.2'), 'tag da release não pode ficar fixa numa versão antiga');
 assert.ok(pkg.scripts['windows:exe'].includes('prepare:icon'), 'EXE deve gerar ícone de assets/icon.svg');
 assert.ok(pkg.build.win.icon === 'assets/icon.png', 'EXE deve usar assets/icon.png');
 

@@ -66,10 +66,13 @@ await writeFile(manifestPath, manifest);
 // Versão e assinatura: o projeto android/ é gerado do zero no CI, então
 // versionCode/versionName e a signingConfig precisam ser reaplicados aqui.
 // versionCode sempre crescente (base + número da execução) para o Android
-// aceitar atualizar por cima; assinatura release vem da chave fixa KMZ via
+// aceitar atualizar por cima. A base é 20005 porque o APK já instalado com
+// o ícone novo tem versionCode 20004: nunca baixar esta base, senão o
+// Android recusa a atualização por cima. Assinatura release vem da chave
+// fixa KMZ via
 // variáveis de ambiente (secrets), nunca de chave debug gerada no runner.
 const runNumber = Number.parseInt(process.env.GITHUB_RUN_NUMBER || '0', 10) || 0;
-const versionCode = 10000 + runNumber;
+const versionCode = 20005 + runNumber;
 const versionName = runNumber ? `${pkg.version}+${runNumber}` : pkg.version;
 
 const gradlePath = path.join(androidDir, 'app', 'build.gradle');
