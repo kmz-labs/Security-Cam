@@ -61,18 +61,32 @@ for (const permission of permissions) {
     throw new Error(`prepare-android: permissão ${permission} não entrou no AndroidManifest.xml`);
   }
 }
+// Recurso do launcher com nome novo (ic_launcher_kmz): o APK 1.3.2 já
+// tinha a arte nova resolvida pelo manifesto, mas o aparelho seguiu
+// mostrando o ícone antigo no gerenciador/launcher (cache por recurso).
+// Nome/ID novos forçam o Android a resolver um drawable diferente.
+manifest = manifest
+  .replaceAll('@mipmap/ic_launcher_round', '@mipmap/__kmz_round__')
+  .replaceAll('@mipmap/ic_launcher"', '@mipmap/ic_launcher_kmz"')
+  .replaceAll('@mipmap/__kmz_round__', '@mipmap/ic_launcher_kmz_round');
+if (!manifest.includes('android:icon="@mipmap/ic_launcher_kmz"') ||
+    !manifest.includes('android:roundIcon="@mipmap/ic_launcher_kmz_round"')) {
+  throw new Error('prepare-android: icon/roundIcon ic_launcher_kmz não entrou no AndroidManifest.xml');
+}
 await writeFile(manifestPath, manifest);
 
 // Versão e assinatura: o projeto android/ é gerado do zero no CI, então
 // versionCode/versionName e a signingConfig precisam ser reaplicados aqui.
 // versionCode sempre crescente (base + número da execução) para o Android
-// aceitar atualizar por cima. A base é 20005 porque o APK já instalado com
-// o ícone novo tem versionCode 20004: nunca baixar esta base, senão o
-// Android recusa a atualização por cima. Assinatura release vem da chave
+// aceitar atualizar por cima. A base subiu para 20100 no 1.3.3: o APK
+// 1.3.2 instalado é 1.3.2+6 (versionCode 20006 pelo workflow AudioMIX,
+// 20000 + run), então 20100 + run fica acima dele com margem e continua
+// crescendo a cada execução. Nunca baixar esta base, senão o Android
+// recusa a atualização por cima. Assinatura release vem da chave
 // fixa KMZ via
 // variáveis de ambiente (secrets), nunca de chave debug gerada no runner.
 const runNumber = Number.parseInt(process.env.GITHUB_RUN_NUMBER || '0', 10) || 0;
-const versionCode = 20005 + runNumber;
+const versionCode = 20100 + runNumber;
 const versionName = runNumber ? `${pkg.version}+${runNumber}` : pkg.version;
 
 const gradlePath = path.join(androidDir, 'app', 'build.gradle');
@@ -139,7 +153,7 @@ const foregroundSizes = {
 for (const [folder, size] of Object.entries(legacySizes)) {
   const dir = path.join(resDir, folder);
   await mkdir(dir, { recursive: true });
-  for (const name of ['ic_launcher.png', 'ic_launcher_round.png']) {
+  for (const name of ['ic_launcher_kmz.png', 'ic_launcher_kmz_round.png']) {
     await sharp(iconSvg).resize(size, size).png().toFile(path.join(dir, name));
   }
 }
@@ -174,30 +188,45 @@ for (const [folder, size] of Object.entries(foregroundSizes)) {
   })
     .composite([{ input: art, left: offset, top: offset }])
     .png()
-    .toFile(path.join(dir, 'ic_launcher_foreground.png'));
+    .toFile(path.join(dir, 'ic_launcher_kmz_foreground.png'));
+  // Monochrome com recurso próprio (mesma arte/alpha): o ícone temático
+  // do Android 13+ também resolve um nome novo, sem reaproveitar o
+  // foreground nem cair em fallback genérico.
+  await sharp({
+    create: {
+      width: size,
+      height: size,
+      channels: 4,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    },
+  })
+    .composite([{ input: art, left: offset, top: offset }])
+    .png()
+    .toFile(path.join(dir, 'ic_launcher_kmz_monochrome.png'));
 }
 
 const adaptiveDir = path.join(resDir, 'mipmap-anydpi-v26');
 await mkdir(adaptiveDir, { recursive: true });
-// monochrome reaproveita o alpha do foreground (desenho sem fundo) para o
-// ícone temático do Android 13+ não cair num fallback genérico.
+// monochrome usa a mesma arte/alpha do foreground, mas em recurso
+// próprio (ic_launcher_kmz_monochrome), para o ícone temático do
+// Android 13+ não cair num fallback genérico.
 const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/ic_launcher_background"/>
-    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-    <monochrome android:drawable="@mipmap/ic_launcher_foreground"/>
+    <background android:drawable="@color/ic_launcher_kmz_background"/>
+    <foreground android:drawable="@mipmap/ic_launcher_kmz_foreground"/>
+    <monochrome android:drawable="@mipmap/ic_launcher_kmz_monochrome"/>
 </adaptive-icon>
 `;
-await writeFile(path.join(adaptiveDir, 'ic_launcher.xml'), adaptiveXml);
-await writeFile(path.join(adaptiveDir, 'ic_launcher_round.xml'), adaptiveXml);
+await writeFile(path.join(adaptiveDir, 'ic_launcher_kmz.xml'), adaptiveXml);
+await writeFile(path.join(adaptiveDir, 'ic_launcher_kmz_round.xml'), adaptiveXml);
 
 const valuesDir = path.join(resDir, 'values');
 await mkdir(valuesDir, { recursive: true });
 await writeFile(
-  path.join(valuesDir, 'ic_launcher_background.xml'),
+  path.join(valuesDir, 'ic_launcher_kmz_background.xml'),
   `<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">${ICON_BACKGROUND}</color>
+    <color name="ic_launcher_kmz_background">${ICON_BACKGROUND}</color>
 </resources>
 `,
 );
@@ -205,6 +234,14 @@ await writeFile(
 // Remove os vetores padrão do template (fundo quadriculado e foreground
 // genérico) para nenhum caminho de recurso cair no ícone padrão.
 await rm(path.join(resDir, 'drawable', 'ic_launcher_background.xml'), { force: true });
+// Remove os recursos ic_launcher antigos (template/Capacitor e builds
+// anteriores): só o ic_launcher_kmz pode existir no APK final.
+for (const folder of [...Object.keys(legacySizes), 'mipmap-anydpi-v26']) {
+  for (const name of ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png', 'ic_launcher_monochrome.png', 'ic_launcher.xml', 'ic_launcher_round.xml']) {
+    await rm(path.join(resDir, folder, name), { force: true });
+  }
+}
+await rm(path.join(valuesDir, 'ic_launcher_background.xml'), { force: true });
 await rm(path.join(resDir, 'drawable-v24', 'ic_launcher_foreground.xml'), { force: true });
 
 console.log(

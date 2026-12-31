@@ -104,15 +104,21 @@ for (const marker of ['assembleDebug', 'windows-latest', 'upload-artifact']) {
 const prepareAndroid = read('scripts/prepare-android.mjs');
 for (const marker of [
   'assets/icon.svg',
-  'ic_launcher_foreground.png',
+  'ic_launcher_kmz_foreground.png',
+  'ic_launcher_kmz_monochrome.png',
+  'ic_launcher_kmz.png',
   'mipmap-anydpi-v26',
-  'ic_launcher_background',
+  'ic_launcher_kmz_background',
+  'ic_launcher_kmz_round',
+  'android:icon="@mipmap/ic_launcher_kmz"',
+  'android:roundIcon="@mipmap/ic_launcher_kmz_round"',
+  '<monochrome android:drawable="@mipmap/ic_launcher_kmz_monochrome"/>',
   'keyOutIconBackground',
   'ICON_BACKGROUND',
   '<monochrome',
   'KMZ_SIGNING',
   'KMZ_KEYSTORE_FILE',
-  '20005 + runNumber',
+  '20100 + runNumber',
 ]) {
   assert.ok(prepareAndroid.includes(marker), `prepare-android deve conter ${marker}`);
 }
@@ -120,10 +126,15 @@ for (const marker of [
 // antiga #071A12 fazia o launcher mostrar moldura verde + quadrado encolhido.
 assert.ok(!prepareAndroid.includes('#071A12'), 'background antigo #071A12 não pode voltar');
 
-// versionCode precisa ficar acima do APK já instalado com o ícone novo
-// (20004), mesmo numa execução local sem GITHUB_RUN_NUMBER.
-assert.ok(20005 > 20004, 'base do versionCode deve superar 20004');
-assert.ok(prepareAndroid.includes('20004'), 'prepare-android deve registrar o piso 20004');
+// versionCode precisa ficar acima do APK 1.3.2 já instalado
+// (1.3.2+6 = versionCode 20006), mesmo sem GITHUB_RUN_NUMBER.
+assert.ok(20100 > 20006, 'base do versionCode deve superar o 1.3.2 (20006)');
+assert.ok(prepareAndroid.includes('20006'), 'prepare-android deve registrar o piso 20006');
+// Nenhum recurso do launcher pode continuar com o nome antigo no caminho
+// de geração (só nas remoções dos arquivos legados).
+for (const old of ["'ic_launcher.png', 'ic_launcher_round.png']", "toFile(path.join(dir, 'ic_launcher_foreground.png'))", "'ic_launcher_background.xml',\n  `"]) {
+  assert.ok(!prepareAndroid.includes(old), `recurso antigo não pode ser gerado: ${old}`);
+}
 const iconForeground = read('scripts/icon-foreground.mjs');
 assert.ok(iconForeground.includes("ICON_BACKGROUND = '#222126'"), 'background deve ser #222126');
 // Funcional: o foreground gerado do ícone real tem fundo transparente e
@@ -157,7 +168,8 @@ for (const marker of [
   'SecurityCam-android.apk',
   "require('./package.json').version",
   'versionCode',
-  '20004',
+  '20100',
+  'ic_launcher_kmz',
 ]) {
   assert.ok(signedWorkflow.includes(marker), `workflow assinado deve conter ${marker}`);
 }
