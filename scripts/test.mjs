@@ -293,4 +293,5 @@ assert.equal((await upd({ disponivel: true, versao: '1.4.0' })).versao, '1.4.0')
 assert.equal(await T.checkUpdate({ versaoLocal: '1.3.0',
   fetchFn: async () => { throw new Error('offline'); } }), null, 'offline silencia');
 
+assert.ok(html.includes('> Créditos') && html.includes('id="credits-overlay"') && html.includes('Kauã Mazur dos Reis') && html.includes('kmzsuportt1@gmail.com'), 'aba Créditos KMZ visível');
 console.log('Testes estruturais OK');
