@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#052e22">
     <meta name="referrer" content="no-referrer">
     <title>SecurityCam</title>
     
@@ -107,6 +107,70 @@
             margin-bottom: 8px; cursor: pointer; transition: all 0.2s;
         }
         .cam-item:active { transform: scale(0.98); border-color: #10b981; box-shadow: 0 0 10px rgba(16, 185, 129, 0.2); }
+
+        /* === KMZ temas (padrão KMZ): toda a UI nasce da cor escolhida === */
+        :root { --kmz-accent:#059669; --kmz-accent-bright:#10b981; --kmz-accent-text:#34d399;
+            --kmz-on-accent:#ffffff; --kmz-bg:#000000; --kmz-card:#09090b; --kmz-surface:#18181b;
+            --kmz-input:#18181b; --kmz-text:#ecfdf5; --kmz-muted:#6ee7b7; --kmz-line:#064e3b;
+            --kmz-header:#052e22; --kmz-bg-rgb:0,0,0; --kmz-accent-rgb:5,150,105; }
+        body { background-color: var(--kmz-bg); color: var(--kmz-text); }
+        #ui-setup { background-color: var(--kmz-bg) !important; }
+        #ui-app, #video-wrapper, #stealth-layer { background-color: #000 !important; }
+        .bg-emerald-600 { background-color: var(--kmz-accent) !important; }
+        .hover\:bg-emerald-500:hover, .bg-emerald-500 { background-color: var(--kmz-accent-bright) !important; }
+        .bg-emerald-600\/80 { background-color: rgba(var(--kmz-accent-rgb),.8) !important; }
+        .text-black { color: var(--kmz-on-accent) !important; }
+        .text-emerald-500, .text-emerald-400 { color: var(--kmz-accent-text) !important; }
+        .text-emerald-300 { color: var(--kmz-accent-text) !important; }
+        .text-emerald-600, .text-emerald-700 { color: var(--kmz-muted) !important; }
+        .text-emerald-100 { color: var(--kmz-text) !important; }
+        .text-emerald-900, .text-zinc-500 { color: var(--kmz-muted) !important; }
+        .hover\:text-emerald-400:hover, .hover\:text-emerald-300:hover { color: var(--kmz-accent-text) !important; }
+        .border-emerald-500, .border-emerald-400 { border-color: var(--kmz-accent-bright) !important; }
+        .border-emerald-900, .border-zinc-800 { border-color: var(--kmz-line) !important; }
+        .hover\:border-emerald-500:hover { border-color: var(--kmz-accent-bright) !important; }
+        .focus\:border-emerald-500:focus { border-color: var(--kmz-accent-bright) !important; }
+        .bg-zinc-900, .bg-zinc-900\/50 { background-color: var(--kmz-input) !important; }
+        .bg-zinc-950 { background-color: var(--kmz-card) !important; }
+        .bg-black\/50, .bg-black\/60, .bg-black\/80, .bg-black\/90 { background-color: rgba(var(--kmz-bg-rgb),.88) !important; }
+        #ui-setup .text-white, #credits-overlay .text-white, #share-overlay .text-white,
+        #events-overlay .text-white, #kmz-modal-backdrop .text-white { color: var(--kmz-text) !important; }
+        .accent-emerald-500 { accent-color: var(--kmz-accent); }
+        #btn-start, #tab-cam, #tab-mon { box-shadow: 0 0 15px rgba(var(--kmz-accent-rgb),.35) !important; }
+        input::placeholder { color: var(--kmz-muted); opacity:.75; }
+        .float-btn { border-color: rgba(var(--kmz-accent-rgb),.45); color: var(--kmz-accent-text); }
+        .float-btn:active { background: rgba(var(--kmz-accent-rgb),.25); }
+        .float-btn[aria-pressed="true"] { background: rgba(var(--kmz-accent-rgb),.3); border-color: var(--kmz-accent-bright); color: var(--kmz-text); }
+        .float-btn .btn-label { border-color: rgba(var(--kmz-accent-rgb),.5); color: var(--kmz-text); }
+        #btn-share { color: var(--kmz-on-accent); background: var(--kmz-accent-bright); border-color: var(--kmz-accent-text); }
+        button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline-color: var(--kmz-accent-bright); }
+        .talk-btn { background: rgba(var(--kmz-accent-rgb),.35); border-color: rgba(var(--kmz-accent-rgb),.6);
+            box-shadow: 0 0 15px rgba(var(--kmz-accent-rgb),.25); color: var(--kmz-accent-text); }
+        .talk-btn:active, .talk-btn.talking { background: var(--kmz-accent-bright); border-color: var(--kmz-accent-text);
+            color: var(--kmz-on-accent); box-shadow: 0 0 25px rgba(var(--kmz-accent-rgb),.6); }
+        .badge { border-color: rgba(var(--kmz-accent-rgb),.35); color: var(--kmz-accent-text);
+            box-shadow: 0 0 10px rgba(var(--kmz-accent-rgb),.15); }
+        .cam-item { background: linear-gradient(90deg, var(--kmz-surface) 0%, var(--kmz-card) 100%); border-color: var(--kmz-line); }
+        .cam-item:active { border-color: var(--kmz-accent-bright); box-shadow: 0 0 10px rgba(var(--kmz-accent-rgb),.25); }
+        #toast { border-color: rgba(var(--kmz-accent-rgb),.55); box-shadow: 0 0 20px rgba(var(--kmz-accent-rgb),.3); }
+        /* Aparência + modal KMZ */
+        .kmz-mode-btn[aria-pressed="true"] { background: var(--kmz-accent) !important; color: var(--kmz-on-accent) !important; }
+        .kmz-swatch[aria-pressed="true"] { border-color: var(--kmz-accent-bright) !important; color: var(--kmz-text) !important; }
+        #kmz-modal-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.72);
+            display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .kmz-modal { width: 100%; max-width: 360px; background: var(--kmz-card); color: var(--kmz-text);
+            border: 1px solid var(--kmz-line); border-radius: 18px; padding: 22px; text-align: center;
+            box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+        .kmz-modal-icon { width: 46px; height: 46px; margin: 0 auto 12px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900;
+            background: rgba(var(--kmz-accent-rgb),.18); color: var(--kmz-accent-text); }
+        .kmz-modal.danger .kmz-modal-icon { background: rgba(220,38,38,.16); color: #f87171; }
+        .kmz-modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+        .kmz-modal-actions.single { flex-direction: column; }
+        .kmz-modal-actions button { flex: 1; padding: 13px; border-radius: 12px; font-weight: 800; }
+        #kmz-modal-confirm { background: var(--kmz-accent); color: var(--kmz-on-accent); }
+        #kmz-modal-confirm.danger { background: #dc2626; color: #fff; }
+        #kmz-modal-cancel { background: transparent; border: 1px solid var(--kmz-line); color: var(--kmz-muted); }
     </style>
 </head>
 <body class="antialiased">
@@ -311,8 +375,24 @@
             <h2 class="text-lg font-black text-white tracking-tight mb-1">SECURITY<span class="text-emerald-500">CAM</span></h2>
             <p class="text-emerald-100 text-sm font-bold mt-4">Kauã Mazur dos Reis</p>
             <p class="text-emerald-500 text-xs font-bold tracking-widest mt-1">KMZ</p>
-            <p class="text-emerald-600 text-xs mt-1">&copy; 2026 Kauã Mazur dos Reis / KMZ. Todos os direitos reservados.</p>
-            <p id="app-version" class="text-emerald-700 text-[11px] font-mono mt-2">v1.2.3</p>
+            <p class="text-emerald-600 text-xs mt-1">© 2026 Kauã Mazur dos Reis / KMZ. Todos os direitos reservados.</p>
+            <p id="app-version" class="text-emerald-700 text-[11px] font-mono mt-2">v1.3.0</p>
+
+            <div class="mt-5 pt-5 border-t border-emerald-900/30 text-left">
+                <p class="text-[10px] text-emerald-600 uppercase tracking-wider font-bold mb-2 text-center">Aparência</p>
+                <div class="flex gap-2" role="group" aria-label="Modo do tema">
+                    <button type="button" data-kmz-mode="claro" aria-pressed="false" class="kmz-mode-btn flex-1 py-2.5 text-xs font-bold rounded-lg border border-emerald-900/50 text-emerald-600">Claro</button>
+                    <button type="button" data-kmz-mode="escuro" aria-pressed="false" class="kmz-mode-btn flex-1 py-2.5 text-xs font-bold rounded-lg border border-emerald-900/50 text-emerald-600">Escuro</button>
+                    <button type="button" data-kmz-mode="sistema" aria-pressed="true" class="kmz-mode-btn flex-1 py-2.5 text-xs font-bold rounded-lg border border-emerald-900/50 text-emerald-600">Sistema</button>
+                </div>
+                <div id="kmz-swatches" class="grid grid-cols-3 gap-2 mt-3" aria-label="Cores prontas"></div>
+                <label for="kmz-cor-input" class="block text-[11px] font-bold uppercase tracking-wider text-emerald-600 mt-4 mb-1.5">Cor livre</label>
+                <div class="flex items-center gap-3">
+                    <input type="color" id="kmz-cor-input" value="#059669" class="w-14 h-11 rounded-lg bg-transparent cursor-pointer" aria-label="Escolher qualquer cor">
+                    <button type="button" id="kmz-cor-reset" class="text-xs font-bold text-emerald-600">Voltar ao verde SecurityCam</button>
+                </div>
+                <p class="text-[11px] text-emerald-700 mt-2">A cor vale no app inteiro. O vídeo e o modo furtivo continuam pretos.</p>
+            </div>
             <div class="mt-5 pt-5 border-t border-emerald-900/30">
                 <p class="text-[10px] text-emerald-600 uppercase tracking-wider font-bold mb-2">Dicas, sugestões ou bugs</p>
                 <a href="mailto:kmzsuportt1@gmail.com" class="text-emerald-400 text-sm font-mono hover:text-emerald-300 transition-colors break-all">
@@ -323,11 +403,263 @@
         </div>
     </div>
 
+
+    <div id="kmz-modal-backdrop" class="hidden" role="dialog" aria-modal="true" aria-labelledby="kmz-modal-title">
+        <div class="kmz-modal">
+            <div id="kmz-modal-icon" class="kmz-modal-icon">?</div>
+            <h2 id="kmz-modal-title" class="text-base font-black">Confirmar</h2>
+            <p id="kmz-modal-message" class="text-sm mt-2 leading-relaxed"></p>
+            <div class="kmz-modal-actions">
+                <button type="button" id="kmz-modal-cancel">Cancelar</button>
+                <button type="button" id="kmz-modal-confirm">Entendi</button>
+            </div>
+        </div>
+    </div>
+
     <audio id="keep-alive" loop style="display:none;">
         <source src="data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4LjIwLjEwMAAAAAAAAAAAAAAA//oeAAAAAAAAAAAAAAAAAAAAAAAASW5mbwAAAA8AAAAEAAABIADAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMD//////////////////////////////////////////////////////////////////wAAAAA=" type="audio/mpeg">
     </audio>
 
     <script>
+
+        // === KMZ temas, modal próprio pt-BR e aviso de atualização ===
+        // Padrão visual KMZ: claro/escuro/sistema, cores prontas + cor livre
+        // com prévia ao vivo, contraste automático >= 4.5, barras seguindo o
+        // tema, preferência salva. Nada aqui toca WebRTC, ID ou senha.
+        const APP_VERSION = '1.3.0';
+        const KMZTheme = (() => {
+            const PRESETS = [
+                { nome: 'Verde SecurityCam', cor: '#059669' }, { nome: 'Verde KMZ', cor: '#15803d' },
+                { nome: 'Azul', cor: '#2563eb' }, { nome: 'Roxo', cor: '#7c3aed' },
+                { nome: 'Laranja', cor: '#ea580c' }, { nome: 'Vermelho', cor: '#dc2626' },
+                { nome: 'Rosa', cor: '#db2777' }, { nome: 'Ciano', cor: '#0891b2' },
+                { nome: 'Âmbar', cor: '#d97706' }
+            ];
+            const MODES = ['claro', 'escuro', 'sistema'];
+            const KEY = 'securitycam-kmz-tema-v1';
+            const UPDATE_URL = 'https://kmz-labs.github.io/KMZ-SITE/versoes.json';
+            const DOWNLOADS_URL = 'https://kmz-labs.github.io/KMZ-SITE/downloads.html';
+            const resolveMode = (mode, systemDark) =>
+                mode === 'claro' ? 'claro' : mode === 'escuro' ? 'escuro' : (systemDark ? 'escuro' : 'claro');
+            function hexToRgb(hex) {
+                const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+                if (!m) return null;
+                const n = parseInt(m[1], 16);
+                return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+            }
+            const toHex = c => '#' + [c.r, c.g, c.b].map(v =>
+                Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+            const mix = (hexA, hexB, amount) => {
+                const a = hexToRgb(hexA) || { r: 0, g: 0, b: 0 };
+                const b = hexToRgb(hexB) || { r: 0, g: 0, b: 0 };
+                return toHex({ r: a.r + (b.r - a.r) * amount,
+                    g: a.g + (b.g - a.g) * amount, b: a.b + (b.b - a.b) * amount });
+            };
+            function luminance(hex) {
+                const c = hexToRgb(hex) || { r: 0, g: 0, b: 0 };
+                const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+                return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+            }
+            function contrastRatio(a, b) {
+                const la = luminance(a), lb = luminance(b);
+                return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+            }
+            function themeFor(hex, mode) {
+                const rgb = hexToRgb(hex) || { r: 5, g: 150, b: 105 };
+                const norm = toHex(rgb);
+                const dark = mode === 'escuro';
+                const onAccent = contrastRatio(norm, '#ffffff') >= contrastRatio(norm, '#000000') ? '#ffffff' : '#000000';
+                const palette = dark ? {
+                    bg: mix(norm, '#000000', 0.96), card: mix(norm, '#09090b', 0.94),
+                    surface: mix(norm, '#18181b', 0.92), input: mix(norm, '#18181b', 0.92),
+                    text: mix(norm, '#f1f5f9', 0.94), muted: mix(norm, '#9aa5b1', 0.82),
+                    line: mix(norm, '#232a35', 0.72)
+                } : {
+                    bg: mix(norm, '#f2f4f7', 0.94), card: mix(norm, '#ffffff', 0.98),
+                    surface: mix(norm, '#f6f7f9', 0.94), input: mix(norm, '#ffffff', 0.98),
+                    text: mix(norm, '#161a20', 0.88), muted: mix(norm, '#525d69', 0.78),
+                    line: mix(norm, '#d2d9e1', 0.72)
+                };
+                let header = mix(norm, '#000000', 0.55), guardH = 0;
+                while (contrastRatio(header, '#ffffff') < 4.5 && guardH++ < 40)
+                    header = mix(header, '#000000', 0.12);
+                let accentText = norm, guard = 0;
+                const cur = { ...rgb };
+                while (contrastRatio(accentText, palette.card) < 4.5 && guard++ < 60) {
+                    if (dark) { cur.r += (255 - cur.r) * 0.12; cur.g += (255 - cur.g) * 0.12; cur.b += (255 - cur.b) * 0.12; }
+                    else { cur.r *= 0.9; cur.g *= 0.9; cur.b *= 0.9; }
+                    accentText = toHex(cur);
+                }
+                const bgRgb = hexToRgb(palette.bg), acRgb = rgb;
+                return { accent: norm, accentBright: accentText, accentText, onAccent, header,
+                    bgRgb: `${bgRgb.r},${bgRgb.g},${bgRgb.b}`,
+                    accentRgb: `${acRgb.r},${acRgb.g},${acRgb.b}`, ...palette };
+            }
+            const parseVer = v => String(v || '').split('+')[0].split('.').map(n => parseInt(n, 10) || 0);
+            function isNewer(remote, local) {
+                const a = parseVer(remote), b = parseVer(local);
+                for (let i = 0; i < Math.max(a.length, b.length); i++) {
+                    if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+                }
+                return false;
+            }
+            async function checkUpdate({ versaoLocal, url, fetchFn } = {}) {
+                try {
+                    const res = await (fetchFn || fetch)(url || UPDATE_URL, { cache: 'no-store' });
+                    if (!res.ok) return null;
+                    const data = await res.json();
+                    const info = data && data.apps && data.apps.securitycam;
+                    if (!info || !info.disponivel || !isNewer(info.versao, versaoLocal || APP_VERSION)) return null;
+                    return info;
+                } catch { return null; } // offline: silêncio, nunca travar o app
+            }
+            let pref = { mode: 'sistema', color: '#059669' };
+            const $ = id => document.getElementById(id);
+            function loadPref() {
+                try {
+                    const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+                    if (raw && MODES.includes(raw.mode) && hexToRgb(raw.color)) pref = raw;
+                } catch { /* preferência corrompida: padrão, sem travar */ }
+            }
+            function savePref() { try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch { /* sem storage */ } }
+            const systemDark = () => !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+            function applyAppearance() {
+                const mode = resolveMode(pref.mode, systemDark());
+                document.documentElement.dataset.theme = mode;
+                const th = themeFor(pref.color, mode);
+                const root = document.documentElement.style;
+                root.setProperty('--kmz-accent', th.accent);
+                root.setProperty('--kmz-accent-bright', th.accentBright);
+                root.setProperty('--kmz-accent-text', th.accentText);
+                root.setProperty('--kmz-on-accent', th.onAccent);
+                root.setProperty('--kmz-bg', th.bg);
+                root.setProperty('--kmz-card', th.card);
+                root.setProperty('--kmz-surface', th.surface);
+                root.setProperty('--kmz-input', th.input);
+                root.setProperty('--kmz-text', th.text);
+                root.setProperty('--kmz-muted', th.muted);
+                root.setProperty('--kmz-line', th.line);
+                root.setProperty('--kmz-header', th.header);
+                root.setProperty('--kmz-bg-rgb', th.bgRgb);
+                root.setProperty('--kmz-accent-rgb', th.accentRgb);
+                root.setProperty('color-scheme', mode === 'escuro' ? 'dark' : 'light');
+                const meta = document.querySelector('meta[name=theme-color]');
+                if (meta) meta.setAttribute('content', th.header);
+                try {
+                    const bars = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SystemBars;
+                    if (bars && bars.setStyle) bars.setStyle({ style: mode === 'escuro' ? 'DARK' : 'LIGHT' });
+                } catch { /* fora do Capacitor */ }
+                const input = $('kmz-cor-input');
+                if (input) input.value = th.accent;
+                document.querySelectorAll('[data-kmz-mode]').forEach(b =>
+                    b.setAttribute('aria-pressed', String(b.dataset.kmzMode === pref.mode)));
+                document.querySelectorAll('#kmz-swatches .kmz-swatch').forEach(b =>
+                    b.setAttribute('aria-pressed', String(b.dataset.cor === th.accent)));
+            }
+            // Modal próprio pt-BR (nunca confirm/alert nativos): cor do tema,
+            // foco preso, Esc/toque fora = cancelar, fila para não sobrepor.
+            let modalChain = Promise.resolve();
+            function showModal({ title, message, confirmText = 'Entendi', cancelText = null,
+                                 danger = false, icon = '?' }) {
+                const run = () => new Promise(resolve => {
+                    const backdrop = $('kmz-modal-backdrop');
+                    if (!backdrop) { resolve(true); return; }
+                    const box = backdrop.querySelector('.kmz-modal');
+                    const btnOk = $('kmz-modal-confirm'), btnCancel = $('kmz-modal-cancel');
+                    const previousFocus = document.activeElement;
+                    $('kmz-modal-title').textContent = title;
+                    $('kmz-modal-message').textContent = message;
+                    $('kmz-modal-icon').textContent = icon;
+                    box.classList.toggle('danger', !!danger);
+                    btnOk.textContent = confirmText;
+                    btnOk.classList.toggle('danger', !!danger);
+                    btnCancel.textContent = cancelText || 'Cancelar';
+                    btnCancel.classList.toggle('hidden', !cancelText);
+                    backdrop.querySelector('.kmz-modal-actions').classList.toggle('single', !cancelText);
+                    backdrop.classList.remove('hidden');
+                    let done = false;
+                    const finish = value => {
+                        if (done) return; done = true;
+                        backdrop.classList.add('hidden');
+                        btnOk.removeEventListener('click', onOk);
+                        btnCancel.removeEventListener('click', onCancel);
+                        backdrop.removeEventListener('click', onBackdrop);
+                        document.removeEventListener('keydown', onKey, true);
+                        if (previousFocus && previousFocus.focus) previousFocus.focus();
+                        resolve(value);
+                    };
+                    const onOk = () => finish(true);
+                    const onCancel = () => finish(false);
+                    const onBackdrop = e => { if (e.target === backdrop) finish(false); };
+                    const onKey = e => {
+                        if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+                        else if (e.key === 'Tab') {
+                            const focusables = cancelText ? [btnCancel, btnOk] : [btnOk];
+                            const i = focusables.indexOf(document.activeElement);
+                            e.preventDefault();
+                            const next = e.shiftKey
+                                ? focusables[(i <= 0 ? focusables.length : i) - 1]
+                                : focusables[(i + 1) % focusables.length];
+                            if (next.focus) next.focus();
+                        }
+                    };
+                    btnOk.addEventListener('click', onOk);
+                    btnCancel.addEventListener('click', onCancel);
+                    backdrop.addEventListener('click', onBackdrop);
+                    document.addEventListener('keydown', onKey, true);
+                    const first = danger && cancelText ? btnCancel : btnOk;
+                    if (first.focus) first.focus();
+                });
+                modalChain = modalChain.then(run, run);
+                return modalChain;
+            }
+            const confirmDialog = (title, message, confirmText, danger = false) =>
+                showModal({ title, message, confirmText, cancelText: 'Cancelar', danger, icon: danger ? '!' : '?' });
+            function renderSwatches() {
+                const box = $('kmz-swatches');
+                if (!box) return;
+                box.innerHTML = PRESETS.map(pr =>
+                    '<button type="button" class="kmz-swatch py-2 px-1 text-[11px] font-bold rounded-lg border border-emerald-900/50 text-emerald-600" data-cor="' + pr.cor + '" aria-pressed="false">' +
+                    '<i style="display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-2px;background:' + pr.cor + '"></i>' + pr.nome + '</button>').join('');
+                box.querySelectorAll('.kmz-swatch').forEach(b => b.addEventListener('click', () => {
+                    pref.color = b.dataset.cor; applyAppearance(); savePref();
+                }));
+            }
+            async function maybeNotifyUpdate() {
+                const info = await checkUpdate({});
+                if (!info) return;
+                try {
+                    if (localStorage.getItem('securitycam-kmz-update-visto') === info.versao) return;
+                    localStorage.setItem('securitycam-kmz-update-visto', info.versao);
+                } catch { /* sem storage: avisa mesmo assim, uma vez por abertura */ }
+                const go = await confirmDialog('Atualização disponível',
+                    `O SecurityCam ${info.versao} já está disponível para baixar. Atualize câmera e espectador juntos. Quer abrir a página de downloads da KMZ?`,
+                    'Baixar agora');
+                if (go) window.open(info.downloads || DOWNLOADS_URL, '_blank');
+            }
+            function init() {
+                loadPref();
+                renderSwatches();
+                document.querySelectorAll('[data-kmz-mode]').forEach(b =>
+                    b.addEventListener('click', () => { pref.mode = b.dataset.kmzMode; applyAppearance(); savePref(); }));
+                const input = $('kmz-cor-input');
+                if (input) input.addEventListener('input', e => { pref.color = e.target.value; applyAppearance(); savePref(); });
+                const reset = $('kmz-cor-reset');
+                if (reset) reset.addEventListener('click', () => {
+                    pref = { mode: 'sistema', color: '#059669' }; applyAppearance(); savePref();
+                });
+                applyAppearance();
+                if (window.matchMedia) {
+                    const mq = matchMedia('(prefers-color-scheme: dark)');
+                    const onSys = () => { if (pref.mode === 'sistema') applyAppearance(); };
+                    if (mq.addEventListener) mq.addEventListener('change', onSys);
+                }
+                setTimeout(maybeNotifyUpdate, 3500); // depois da abertura, sem travar nada
+            }
+            return { PRESETS, MODES, resolveMode, hexToRgb, contrastRatio, themeFor,
+                     isNewer, checkUpdate, showModal, confirmDialog, applyAppearance, init };
+        })();
+
         // === CONFIG OTIMIZADA ===
         const ICE_SERVERS = { 
             iceServers: [
@@ -719,7 +1051,12 @@
                     delBtn.setAttribute('aria-label', `Excluir terminal ${cam.name}`);
                     delBtn.title = 'Excluir terminal salvo';
                     delBtn.innerHTML = `<i class="fa-solid fa-trash"></i>`;
-                    delBtn.addEventListener('click', () => storage.remove(cam.id));
+                    delBtn.addEventListener('click', async () => {
+                        const ok = await KMZTheme.confirmDialog('Excluir terminal salvo?',
+                            `O terminal "${cam.name}" sai da lista deste aparelho. A câmera continua existindo; para voltar, digite o ID completo e a senha de novo.`,
+                            'Excluir terminal', true);
+                        if (ok) storage.remove(cam.id);
+                    });
 
                     div.appendChild(info);
                     div.appendChild(delBtn);
@@ -796,7 +1133,11 @@
                     list.appendChild(row);
                 });
             },
-            clearEvents: () => {
+            clearEvents: async () => {
+                const ok = await KMZTheme.confirmDialog('Limpar histórico?',
+                    'Os eventos de conexão e movimento salvos neste aparelho serão apagados. Isso não afeta a câmera nem os outros aparelhos.',
+                    'Limpar histórico', true);
+                if (!ok) return;
                 try { localStorage.removeItem('sc_events_v1'); } catch(e) {}
                 app.renderEvents();
                 ui.toast('Histórico limpo neste aparelho');
@@ -1956,6 +2297,7 @@
             if (['low','medium','high'].includes(savedSensitivity)) app.motionSensitivity=savedSensitivity;
         } catch(e) {}
         ui.applySavedFit();
+        KMZTheme.init();
 
         // Link/QR compartilhado: o formato novo usa o fragmento (#), que não vai
         // para o servidor. Links antigos com ?id=...&pin=... continuam aceitos.

@@ -197,4 +197,50 @@ for (const marker of ['não entrou no build.gradle', 'não entrou no AndroidMani
   assert.ok(prepareAndroid.includes(marker), `prepare-android deve conter ${marker}`);
 }
 
+
+// --- Remodelação KMZ 1.3.0: temas, modal, créditos, update ---
+assert.ok(!/\b(alert|confirm|prompt)\s*\(/.test(html.replace(/confirmDialog/g, '')),
+  'sem alert/confirm/prompt nativos');
+for (const marker of [
+  'KMZTheme', 'data-kmz-mode="claro"', 'data-kmz-mode="escuro"', 'data-kmz-mode="sistema"',
+  'kmz-swatches', 'kmz-cor-input', 'kmz-modal-backdrop', 'Aparência',
+  'securitycam-kmz-tema-v1', 'versoes.json', 'apps.securitycam',
+  '© 2026 Kauã Mazur dos Reis / KMZ', 'kmzsuportt1@gmail.com',
+  "const APP_VERSION = '" + pkg.version + "'",
+  'Limpar histórico?', 'Excluir terminal salvo?',
+  '#ui-app, #video-wrapper, #stealth-layer { background-color: #000 !important; }',
+]) {
+  assert.ok(html.includes(marker), `remodelação KMZ deve manter ${marker}`);
+}
+// Executa o motor de tema extraído: contraste de presets + extremas.
+const themeSrc = inlineScripts[0].match(/const KMZTheme = \(\(\) => \{[\s\S]*?\n        \}\)\(\);/)[0];
+const themeSandbox = { localStorage: { getItem: () => null, setItem: () => {} },
+  document: { getElementById: () => null, querySelectorAll: () => [], querySelector: () => null,
+    documentElement: { style: { setProperty: () => {} }, dataset: {} } },
+  window: {}, setTimeout: () => {}, fetch: async () => ({ ok: false }) };
+vm.createContext(themeSandbox);
+vm.runInContext("const APP_VERSION = '" + pkg.version + "';\n" + themeSrc +
+  ';this.__t = KMZTheme;', themeSandbox);
+const T = themeSandbox.__t;
+assert.equal(T.resolveMode('sistema', true), 'escuro');
+assert.equal(T.resolveMode('sistema', false), 'claro');
+assert.equal(T.resolveMode('claro', true), 'claro');
+for (const cor of [...T.PRESETS.map(p => p.cor), '#ffffff', '#000000', '#ffff00', '#123456']) {
+  for (const modo of ['claro', 'escuro']) {
+    const th = T.themeFor(cor, modo);
+    assert.ok(T.contrastRatio(th.accentText, th.card) >= 4.5, `accentText ${cor}/${modo}`);
+    assert.ok(T.contrastRatio(th.text, th.bg) >= 4.5, `texto ${cor}/${modo}`);
+    assert.ok(T.contrastRatio(th.header, '#ffffff') >= 4.5, `header ${cor}/${modo}`);
+    assert.ok(T.contrastRatio(th.onAccent, th.accent) >= 4.5, `onAccent ${cor}/${modo}`);
+  }
+}
+assert.ok(T.isNewer('1.3.1', '1.3.0') && !T.isNewer('1.3.0', '1.3.0') && !T.isNewer('1.2.9', '1.3.0'));
+const upd = (info) => T.checkUpdate({ versaoLocal: '1.3.0',
+  fetchFn: async () => ({ ok: true, json: async () => ({ apps: { securitycam: info } }) }) });
+assert.equal(await upd({ disponivel: true, versao: '1.3.0' }), null, 'mesma versão não avisa');
+assert.equal(await upd({ disponivel: false, versao: '9.9.9' }), null, 'não disponível não avisa');
+assert.equal((await upd({ disponivel: true, versao: '1.4.0' })).versao, '1.4.0');
+assert.equal(await T.checkUpdate({ versaoLocal: '1.3.0',
+  fetchFn: async () => { throw new Error('offline'); } }), null, 'offline silencia');
+
 console.log('Testes estruturais OK');
